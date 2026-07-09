@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sistema de Gestão Comercial - V16</title>
+    <style>
+        :root {
+            --primary-blue: #2980b9;
+            --dark-blue: #1b4f72;
+            --accent-blue: #3498db;
+            --light-bg: #f5f7fa;
+            --border-color: #dcdde1;
+            --success-green: #2ecc71;
+            --dark-text: #2c3e50;
+            --danger-red: #e74c3c;
+            --warning-orange: #f39c12;
+            --purple-staff: #9b59b6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--light-bg);
+            color: var(--dark-text);
+            padding-top: 70px;
+            overflow-x: hidden;
+        }
+
+        header {
+            position: fixed;
+            top: 0; left: 0; right: 0; height: 70px;
+            background-color: var(--dark-blue);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            max-width: 70%;
+        }
+
+        .logo {
+            font-size: 16px;
+            font-weight: bold;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .menu-hamburger {
+            background: none;
+            border: none;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            width: 30px;
+            height: 20px;
+            cursor: pointer;
+            flex-shrink: 0;
+            padding: 5px;
+            box-sizing: content-box;
+        }
+
+        .menu-hamburger span {
+            width: 100%;
+            height: 3px;
+            background-color: white;
+            border-radius: 2px;
+            transition: 0.3s;
+        }
+
+        .device-indicator {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 6px 12px;
+            border-radius: 20px;
+        }
+
+        .device-icon {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .device-icon.active {
+            color: #00d2ff;
+            text-shadow: 0 0 8px rgba(0, 210, 255, 0.6);
+        }
+
+        .device-icon svg { width: 16px; height: 16px; fill: currentColor; }
+
+        .sidebar-overlay-click {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 998;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .sidebar-overlay-click.open { display: block; opacity: 1; }
+
+        .sidebar {
+            position: fixed;
+            top: 70px; left: 0; width: 280px; height: calc(100vh - 70px);
+            background-color: white; box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            z-index: 999; padding: 20px; overflow-y: auto;
+            transform: translateX(-100%);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sidebar.open { transform: translateX(0); }
+
+        .sidebar-section {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--accent-blue);
+            display: none;
+        }
+
+        .sidebar-section.always-show { display: block; }
+        .sidebar-section.agua-sect { border-left-color: var(--success-green); }
+        .sidebar-section.danger-sect { border-left-color: var(--danger-red); }
+
+        .sidebar h3 {
+            margin-bottom: 10px; font-size: 13px; color: var(--dark-blue); text-transform: uppercase; letter-spacing: 0.5px;
+        }
+
+        .sidebar-btn {
+            width: 100%; padding: 12px; background: white; border: 1px solid var(--border-color);
+            border-radius: 6px; text-align: left; margin-bottom: 8px; cursor: pointer;
+            font-weight: 600; font-size: 14px; transition: 0.2s;
+        }
+
+        .sidebar-btn:hover { background: #e1f5fe; color: var(--primary-blue); }
+        .sidebar-btn:active { background: #b3e5fc; }
+        .sidebar-btn:disabled { background: #e2e8f0; color: #94a3b8; cursor: not-allowed; border-color: #cbd5e1; }
+
+        .advanced-toggle {
+            font-size: 11px; color: #7f8c8d; text-align: center; cursor: pointer; text-decoration: underline; margin-top: 15px; display: block;
+        }
+
+        .nav-tabs { display: flex; justify-content: center; background: white; border-bottom: 2px solid var(--border-color); margin-bottom: 20px; }
+        .tab-btn { background: none; border: none; padding: 15px 20px; font-size: 15px; font-weight: 600; color: #7f8c8d; cursor: pointer; transition: all 0.2s; }
+        .tab-btn.active { color: var(--primary-blue); border-bottom: 4px solid var(--primary-blue); }
+
+        .container { max-width: 1000px; margin: 0 auto; padding: 0 12px 40px 12px; overflow-x: hidden; }
+        
+        .janela { display: none; }
+        .janela.active { display: block; }
+
+        .box-container { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 20px; border-top: 4px solid var(--accent-blue); }
+        .box-container.agua-box { border-top-color: var(--success-green); }
+
+        h2 { margin-bottom: 15px; font-size: 18px; color: var(--dark-blue); }
+        .form-group { margin-bottom: 15px; }
+        .form-row { display: flex; gap: 10px; }
+        .form-row .form-group { flex: 1; }
+        label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 14px; }
+        input, select { width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 15px; background-color: #fff; appearance: none; -webkit-appearance: none; }
+        select { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'><path d='M0 3l5 5 5-5z' fill='%23666'/></svg>"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 30px; }
+
+        .btn { width: 100%; padding: 14px; background-color: var(--accent-blue); color: white; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; transition: background 0.2s; display: inline-block; text-align: center; }
+        .btn:hover { background-color: var(--primary-blue); }
+        .btn:active { transform: scale(0.98); opacity: 0.9; }
+        .btn-agua { background-color: var(--success-green); color: white; }
+        .btn-agua:hover { background-color: #27ae60; }
+        .btn-staff { background-color: var(--purple-staff); color: white; }
+        .btn-staff:hover { background-color: #8e44ad; }
+        .btn-danger { background-color: var(--danger-red); color: white; border: none; }
+        .btn-danger:hover { background-color: #c0392b; }
+        .btn-warning { background-color: var(--warning-orange); color: white; }
+        .btn-warning:hover { background-color: #d35400; }
+        .btn-sm { padding: 8px 12px; font-size: 13px; width: auto; }
+
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 2000; padding: 15px; }
+        .modal-overlay.open { display: flex; }
+        .modal-box { background: white; padding: 20px; border-radius: 8px; width: 100%; max-width: 420px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); max-height: 90vh; overflow-y: auto; }
+        .modal-box h3 { margin-bottom: 12px; color: var(--dark-blue); font-size: 16px; }
+        .modal-box p { font-size: 14px; line-height: 1.5; margin-bottom: 12px; }
+        .modal-buttons { display: flex; gap: 10px; margin-top: 15px; }
+
+        .search-container { margin-bottom: 15px; position: relative; }
+        .search-input { padding: 12px 12px 12px 40px; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237f8c8d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='11' cy='11' r='8'></circle><line x1='21' y1='21' x2='16.65' y2='16.65'></line></svg>"); background-repeat: no-repeat; background-position: 14px center; font-size: 14px; border: 1px solid #cbd5e1; }
+
+        .table-responsive { width: 100%; overflow-x: auto; margin-top: 10px; -webkit-overflow-scrolling: touch; border: 1px solid var(--border-color); border-radius: 6px; }
+        table { width: 100%; border-collapse: collapse; min-width: 650px; }
+        th, td { padding: 12px 10px; text-align: left; border-bottom: 1px solid var(--border-color); font-size: 14px; }
+        th { background-color: #f8f9fa; font-weight: 600; color: #4a5568; }
+
+        .estoque-display { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 15px; }
+        .estoque-card { flex: 1; min-width: 140px; background: #f8f9fa; padding: 15px; border-radius: 6px; text-align: center; border: 1px solid var(--border-color); }
+        .estoque-card .qtd { font-size: 22px; font-weight: bold; color: var(--primary-blue); margin-top: 5px; }
+
+        .list-manager-item { display: flex; justify-content: space-between; align-items: center; background: #f8f9fa; padding: 12px; border-radius: 6px; margin-bottom: 6px; font-size: 14px; }
+        .actions-cell button { padding: 6px 10px; margin-left: 5px; cursor: pointer; border: 1px solid var(--border-color); background: white; border-radius: 4px; min-height: 38px; }
+
+        .client-info-td { font-size: 11px; color: #555; line-height: 1.3; margin-top: 4px; display: block; }
+        .timestamp-small { font-size: 11px; color: #e67e22; font-weight: 600; display: block; margin-top: 2px; }
+
+        @media (max-width: 768px) {
+            body { padding-top: 65px; }
+            header { height: 65px; }
+            .sidebar { top: 65px; height: calc(100vh - 65px); width: 80%; }
+            .logo { font-size: 14px; }
+            .nav-tabs { width: 100%; margin-bottom: 15px; }
+            .tab-btn { flex: 1; text-align: center; padding: 12px 5px; font-size: 13px; min-height: 48px; }
+            .box-container { padding: 15px; margin-bottom: 15px; }
+            h2 { font-size: 16px; margin-bottom: 12px; }
+            input, select, .btn, .sidebar-btn, .modal-buttons .btn { padding: 14px 12px; font-size: 16px; min-height: 48px; }
+            .estoque-card { min-width: 100%; padding: 12px; display: flex; justify-content: space-between; align-items: center; text-align: left; }
+            .estoque-card .qtd { margin-top: 0; font-size: 20px; }
+            th, td { padding: 10px 8px; font-size: 13px; }
+            .form-row { flex-direction: column; gap: 0; }
+        }
+
+        body.is-mobile input, body.is-mobile select { font-size: 16px; }
+    </style>
+</head>
+<body>
+
+    <div id="sidebar-backdrop" class="sidebar-overlay-click" onclick="fecharSidebar()"></div>
+
+    <header>
+        <div class="header-left">
+            <button class="menu-hamburger" onclick="toggleSidebar()">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <div class="logo" id="header-title">Aluguer de Materiais</div>
+        </div>
+        <div class="device-indicator">
+            <div id="icon-pc" class="device-icon">
+                <svg viewBox="0 0 24 24"><path d="M22 18H2V4h20v14zm-11 2h2v1h-2v-1zm-7 2h12v-1H4v1z"/></svg>
+                <span>PC</span>
+            </div>
+            <div id="icon-mobile" class="device-icon">
+                <svg viewBox="0 0 24 24"><path d="M17 1H7c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-2-2-2zm-5 21c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z"/></svg>
+                <span>Celular</span>
+            </div>
+        </div>
+    </header>
+
+    <div id="sidebar-menu" class="sidebar">
+        <div id="sect-menu-aluguer" class="sidebar-section">
+            <h3>🕹️ Menu Aluguer</h3>
+            <button class="sidebar-btn" onclick="abrirModalMaterial()">⚙️ Adicionar / Editar Materiais</button>
+        </div>
+        
+        <div id="sect-menu-agua" class="sidebar-section agua-sect">
+            <h3>💧 Menu Sistema da Água</h3>
+            <button class="sidebar-btn" onclick="abrirModalAguaConfig()">⚙️ Adicionar / Editar Águas</button>
+            <button class="sidebar-btn" style="background: #eafaf1; color: #27ae60;" onclick="abrirModalAbastecimento()">🚰 Registrar Águas Enchidas</button>
+            <button class="sidebar-btn" style="background: #f5eef8; color: var(--purple-staff);" onclick="abrirModalStaffAgua()">👥 Água para Funcionários</button>
+        </div>
+        
+        <div class="sidebar-section always-show">
+            <h3>📦 Ações e Histórico</h3>
+            <button id="btn-desfazer-global" class="sidebar-btn btn-warning" onclick="desfazerUltimaAcaoDoDia()">↶ Desfazer Última Ação (Hoje)</button>
+            <button class="sidebar-btn" style="background:#e1f5fe; color:#0288d1; margin-top: 8px;" onclick="exportarComoExcelCSV()">📥 Exportar Hoje (Excel/CSV)</button>
+        </div>
+
+        <span class="advanced-toggle" onclick="toggleAdvancedDangerZone()">Exibir Opções de Administração Avançadas</span>
+        <div id="sect-menu-danger" class="sidebar-section danger-sect" style="margin-top: 10px;">
+            <h3>⚠️ Zona de Perigo</h3>
+            <button class="sidebar-btn" style="background:#fdedec; color:var(--danger-red); font-weight: bold;" onclick="abrirModalConfirmacaoReset()">🗑️ Apagar Sistema Completo</button>
+        </div>
+    </div>
+
+    <div class="nav-tabs">
+        <button id="btn-janela1" class="tab-btn active" onclick="mudarJanela(1)">🕹️ Aluguer</button>
+        <button id="btn-janela2" class="tab-btn" onclick="mudarJanela(2)">💧 Água</button>
+    </div>
+
+    <div class="container">
+
+        <!-- JANELA 1 -->
+        <div id="janela-aluguer" class="janela active">
+            <div class="box-container">
+                <h2>Lançar Novo Aluguer / Caixa</h2>
+                <form id="form-aluguer" onsubmit="adicionarAluguer(event)">
+                    <div class="form-group">
+                        <label>Material para Alugar</label>
+                        <select id="aluguer-material" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Nome do Responsável</label>
+                        <input type="text" id="aluguer-responsavel" placeholder="Nome do responsável" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Valor do Aluguer (R$)</label>
+                        <input type="number" id="aluguer-valor" step="0.01" placeholder="0.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Forma de Pagamento</label>
+                        <select id="aluguer-pagamento">
+                            <option value="PIX">PIX</option>
+                            <option value="Dinheiro">Dinheiro</option>
+                            <option value="Cartão">Cartão</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn">Confirmar e Registar Caixa</button>
+                </form>
+            </div>
+
+            <div class="box-container">
+                <h2>Histórico de Caixa - Alugueres</h2>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Material</th>
+                                <th>Resp.</th>
+                                <th>Valor</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lista-alugueres"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- JANELA 2: SISTEMA DA ÁGUA -->
+        <div id="janela-agua" class="janela">
+            <div class="box-container agua-box">
+                <h2>Painel Geral de Monitorização</h2>
+                <div class="estoque-display">
+                    <div class="estoque-card" style="border-left: 4px solid #2ecc71;">
+                        <label>Água Cheia</label>
+                        <div class="qtd" id="water-stock-cheias">0</div>
+                    </div>
+                    <div class="estoque-card" style="border-left: 4px solid #e67e22;">
+                        <label>Vazias p/ Encher</label>
+                        <div class="qtd" id="water-stock-vazias">0</div>
+                    </div>
+                    <div class="estoque-card" style="border-left: 4px solid #27ae60;">
+                        <label>Vendas Hoje</label>
+                        <div class="qtd" id="water-vendas-hoje" style="color:#27ae60;">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="box-container agua-box">
+                <h2>Lançar Movimento de Água</h2>
+                <form id="form-agua" onsubmit="processarMovimentoAgua(event)">
+                    <div class="form-group">
+                        <label>Selecione a Água</label>
+                        <select id="agua-selecionada" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Tipo de Operação</label>
+                        <select id="agua-operacao" onchange="ajustarCamposAgua()">
+                            <option value="venda">Saída para Venda (Entrada de Dinheiro)</option>
+                            <option value="receber_vazio">Receber Vasilhame Vazio</option>
+                        </select>
+                    </div>
+
+                    <!-- CADASTRO COMPRADOR -->
+                    <div id="campos-venda-cliente" style="background: #fdfefe; padding: 12px; border: 1px solid #cbd5e1; border-radius: 6px; margin-bottom: 15px;">
+                        <h4 style="font-size: 13px; color: var(--dark-blue); margin-bottom: 10px; border-bottom: 1px dashed #cbd5e1; padding-bottom: 4px;">👤 Cadastro do Comprador / Destino</h4>
+                        
+                        <div class="form-group">
+                            <label>Nome do Cliente</label>
+                            <input type="text" id="agua-cliente-nome" placeholder="Nome completo">
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>CPF</label>
+                                <input type="text" id="agua-cliente-cpf" placeholder="000.000.000-00" maxlength="14" oninput="aplicarMascaraCPF(this)">
+                            </div>
+                            <div class="form-group">
+                                <label>Data de Nascimento</label>
+                                <input type="date" id="agua-cliente-nascimento">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Número para Contato</label>
+                            <input type="tel" id="agua-cliente-contato" placeholder="(81) 99999-9999">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Destino (Qual Arena / Quadra?)</label>
+                            <select id="agua-cliente-arena">
+                                <option value="FUT 5">FUT 5</option>
+                                <option value="FUT 6">FUT 6</option>
+                                <option value="FUT 7">FUT 7</option>
+                                <option value="QUADRA">QUADRA</option>
+                                <option value="QUADRA DE AREIA">QUADRA DE AREIA</option>
+                                <option value="FOOT TABLE">FOOT TABLE</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label id="label-agua-qtd">Quantidade</label>
+                        <input type="number" id="agua-qtd" min="1" value="1" required>
+                    </div>
+                    
+                    <div class="form-group" id="campo-agua-valor">
+                        <label>Valor Unitário da Água (R$)</label>
+                        <input type="text" id="agua-valor-unitario-input" placeholder="R$ 0,00" oninput="aplicarMascaraMoeda(this)">
+                    </div>
+                    <button type="submit" class="btn btn-agua">Processar Operação</button>
+                </form>
+            </div>
+
+            <div class="box-container agua-box">
+                <h2>Histórico de Movimentação de Água</h2>
+                
+                <div class="search-container">
+                    <input type="text" id="input-busca-historico-agua" class="search-input" placeholder="Pesquisar por Nome, CPF, Quadra, Operação..." oninput="filtrarHistoricoAguaDinamicamente()">
+                </div>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Água / Info Cliente</th>
+                                <th>Operação</th>
+                                <th>Qtd</th>
+                                <th>Total Geral</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lista-movimentos-agua"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MODAIS -->
+    <div id="modal-material" class="modal-overlay" onclick="fecharModais()">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <h3>Gerenciar Materiais de Aluguer</h3>
+            <div class="form-group">
+                <input type="text" id="input-modal-material-nome" placeholder="Nome do material">
+            </div>
+            <button class="btn btn-sm" onclick="salvarMaterialModal()">Salvar / Adicionar</button>
+            <div style="margin-top: 15px; max-height: 200px; overflow-y: auto;" id="modal-lista-materiais"></div>
+            <div class="modal-buttons">
+                <button class="btn btn-danger" style="padding:10px;" onclick="fecharModais()">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-agua" class="modal-overlay" onclick="fecharModais()">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <h3>Gerenciar Tipos de Água</h3>
+            <div class="form-group">
+                <input type="text" id="input-modal-agua-nome" placeholder="Nome do Tipo">
+            </div>
+            <button class="btn btn-sm btn-agua" onclick="salvarAguaModal()">Salvar / Adicionar</button>
+            <div style="margin-top: 15px; max-height: 200px; overflow-y: auto;" id="modal-lista-aguas"></div>
+            <div class="modal-buttons">
+                <button class="btn btn-danger" style="padding:10px;" onclick="fecharModais()">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-abastecimento" class="modal-overlay" onclick="fecharModais()">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <h3>🚰 Registrar Águas Enchidas</h3>
+            <div class="form-group">
+                <label>Selecione o Tipo de Água</label>
+                <select id="abastecer-agua-selecionada"></select>
+            </div>
+            <div class="form-group">
+                <label>Quantas foram repostas?</label>
+                <input type="number" id="abastecer-qtd" min="1" value="1">
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-agua" onclick="executarAbastecimentoModal()">Confirmar</button>
+                <button class="btn btn-danger" onclick="fecharModais()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-staff-agua" class="modal-overlay" onclick="fecharModais()">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <h3>👥 Água para Funcionários</h3>
+            <div class="form-group">
+                <label>Selecione a Água</label>
+                <select id="staff-agua-selecionada"></select>
+            </div>
+            <div class="form-group">
+                <label>Quem está recebendo?</label>
+                <input type="text" id="staff-nome" placeholder="Ex: Carlos - Assistência" required>
+            </div>
+            <div class="form-group">
+                <label>Quantidade</label>
+                <input type="number" id="staff-qtd" min="1" value="1">
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-staff" onclick="executarSaidaStaffModal()">Registrar Consumo</button>
+                <button class="btn btn-danger" onclick="fecharModais()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-confirm-reset" class="modal-overlay" onclick="fecharModais()">
+        <div class="modal-box" onclick="event.stopPropagation()" style="border: 3px solid var(--danger-red);">
+            <h3 style="color: var(--danger-red);">⚠️ EXCLUIR SISTEMA COMPLETO?</h3>
+            <p>Esta ação apagará em definitivo todo o histórico e contagem de estoque gravados.</p>
+            <div class="modal-buttons">
+                <button class="btn btn-danger" onclick="executarZerarSistemaGeralAbsoluto()">Sim, Apagar Tudo</button>
+                <button class="btn" style="background-color: #bdc3c7; color: #2c3e50;" onclick="fecharModais()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let janelaAtual = 1; 
+        let listaMateriais = JSON.parse(localStorage.getItem('v14_materiais')) || ["Mesa de Sinuca", "Mesa de Totó"];
+        let listaAguas = JSON.parse(localStorage.getItem('v14_aguas')) || [];
+        let dadosAluguer = JSON.parse(localStorage.getItem('v14_aluguer_db')) || [];
+        let dadosAguaGlobal = JSON.parse(localStorage.getItem('v14_agua_db_global')) || {
+            cheias: 0, vazias: 0, vendasHoje: 0, historico: []
+        };
+        let masterHistoricoAcoes = JSON.parse(localStorage.getItem('v14_master_log')) || [];
+        let isMobileDevice = false;
+
+        let indexEditandoMaterial = null;
+        let indexEditandoAgua = null;
+
+        /* Função auxiliar nova para remover acentos e padronizar buscas */
+        function removerAcentos(str) {
+            if (!str) return "";
+            return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+        }
+
+        function aplicarMascaraCPF(input) {
+            let v = input.value.replace(/\D/g, "");
+            if (v.length > 11) v = v.substring(0, 11);
+            v = v.replace(/(\d{3})(\d)/, "$1.$2");
+            v = v.replace(/(\d{3})(\d)/, "$1.$2");
+            v = v.replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+            input.value = v;
+        }
+
+        function aplicarMascaraMoeda(input) {
+            let v = input.value.replace(/\D/g, "");
+            v = (v / 100).toFixed(2) + '';
+            v = v.replace(".", ",");
+            v = v.replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1.");
+            input.value = v ? "R$ " + v : "";
+        }
+
+        function converterMoedaParaFloat(texto) {
+            if (!texto) return 0;
+            let limpo = texto.replace("R$", "").replace(/\./g, "").replace(",", ".").trim();
+            return parseFloat(limpo) || 0;
+        }
+
+        function obterDataHoraSegundosCompleta(timestampOpcional) {
+            const data = timestampOpcional ? new Date(timestampOpcional) : new Date();
+            const dia = String(data.getDate()).padStart(2, '0');
+            const mes = String(data.getMonth() + 1).padStart(2, '0');
+            const ano = data.getFullYear();
+            const hora = String(data.getHours()).padStart(2, '0');
+            const min = String(data.getMinutes()).padStart(2, '0');
+            const seg = String(data.getSeconds()).padStart(2, '0');
+            return `${dia}/${mes}/${ano} - ${hora}:${min}:${seg}`;
+        }
+
+        function identificarDispositivoAbsoluto() {
+            const userAgent = navigator.userAgent || navigator.vendor || window.opera;
+            const pcIcon = document.getElementById('icon-pc'); 
+            const mobileIcon = document.getElementById('icon-mobile');
+            const body = document.body;
+
+            pcIcon.classList.remove('active'); 
+            mobileIcon.classList.remove('active');
+            body.classList.remove('is-pc', 'is-mobile');
+
+            if (/android/i.test(userAgent) || /iPad|iPhone|iPod/.test(userAgent) && !window.MSStream) {
+                isMobileDevice = true; 
+                mobileIcon.classList.add('active');
+                body.classList.add('is-mobile');
+            } else {
+                isMobileDevice = false; 
+                pcIcon.classList.add('active');
+                body.classList.add('is-pc');
+            }
+        }
+
+        function toggleSidebar() {
+            const menu = document.getElementById('sidebar-menu');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            if (janelaAtual === 1) {
+                document.getElementById('sect-menu-aluguer').style.display = 'block';
+                document.getElementById('sect-menu-agua').style.display = 'none';
+            } else {
+                document.getElementById('sect-menu-aluguer').style.display = 'none';
+                document.getElementById('sect-menu-agua').style.display = 'block';
+            }
+            document.getElementById('sect-menu-danger').style.display = 'none';
+            menu.classList.toggle('open'); 
+            backdrop.classList.toggle('open');
+        }
+
+        function fecharSidebar() {
+            document.getElementById('sidebar-menu').classList.remove('open');
+            document.getElementById('sidebar-backdrop').classList.remove('open');
+        }
+
+        function fecharModais() { 
+            document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('open')); 
+            indexEditandoMaterial = null; indexEditandoAgua = null; 
+        }
+
+        function toggleAdvancedDangerZone() {
+            const dangerSect = document.getElementById('sect-menu-danger');
+            dangerSect.style.display = (dangerSect.style.display === 'block') ? 'none' : 'block';
+        }
+
+        function mudarJanela(numero) {
+            janelaAtual = numero;
+            document.querySelectorAll('.janela').forEach(j => j.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            
+            if(numero === 1) {
+                document.getElementById('janela-aluguer').classList.add('active');
+                document.getElementById('btn-janela1').classList.add('active');
+                document.getElementById('header-title').innerText = "Aluguer de Materiais";
+            } else {
+                document.getElementById('janela-agua').classList.add('active');
+                document.getElementById('btn-janela2').classList.add('active');
+                document.getElementById('header-title').innerText = "Sistema da Água";
+                atualizarDisplaysAgua();
+                ajustarCamposAgua();
+            }
+            fecharSidebar();
+        }
+
+        function registrarAcaoMaster(modulo, tipo, payload) {
+            const novaAcao = {
+                id: Date.now() + Math.random().toString(),
+                modulo: modulo, tipo: tipo, timestamp: new Date().getTime(), dados: payload
+            };
+            masterHistoricoAcoes.push(novaAcao);
+            localStorage.setItem('v14_master_log', JSON.stringify(masterHistoricoAcoes));
+            atualizarEstadoBotaoUndo();
+        }
+
+        function desfazerUltimaAcaoDoDia() {
+            if (masterHistoricoAcoes.length === 0) { alert("Nenhuma ação gravada para reverter."); return; }
+            const ultimaAcao = masterHistoricoAcoes[masterHistoricoAcoes.length - 1];
+            const dataUltimaAcao = new Date(ultimaAcao.timestamp).toDateString();
+            const hoje = new Date().toDateString();
+
+            if (dataUltimaAcao !== hoje) { alert("Bloqueado: Ações de dias anteriores não podem ser revertidas!"); return; }
+
+            if (ultimaAcao.modulo === 'ALUGUEL') {
+                dadosAluguer = dadosAluguer.filter(item => item.timestamp !== ultimaAcao.dados.timestamp);
+                localStorage.setItem('v14_aluguer_db', JSON.stringify(dadosAluguer));
+                renderizarAlugueres();
+            } 
+            else if (ultimaAcao.modulo === 'AGUA') {
+                const p = ultimaAcao.dados;
+                if (p.operacaoRaw === 'venda') {
+                    dadosAguaGlobal.cheias += p.qtd;
+                    dadosAguaGlobal.vendasHoje = Math.max(0, dadosAguaGlobal.vendasHoje - p.qtd);
+                } else if (p.operacaoRaw === 'receber_vazio') {
+                    dadosAguaGlobal.vazias = Math.max(0, dadosAguaGlobal.vazias - p.qtd);
+                } else if (p.operacaoRaw === 'abastecimento') {
+                    dadosAguaGlobal.cheias = Math.max(0, dadosAguaGlobal.cheias - p.qtd);
+                    dadosAguaGlobal.vazias += p.qtd;
+                } else if (p.operacaoRaw === 'staff') {
+                    dadosAguaGlobal.cheias += p.qtd;
+                }
+                dadosAguaGlobal.historico = dadosAguaGlobal.historico.filter(h => h.timestamp !== p.timestamp);
+                localStorage.setItem('v14_agua_db_global', JSON.stringify(dadosAguaGlobal));
+                atualizarDisplaysAgua();
+            }
+
+            masterHistoricoAcoes.pop();
+            localStorage.setItem('v14_master_log', JSON.stringify(masterHistoricoAcoes));
+            atualizarEstadoBotaoUndo(); fecharSidebar(); alert("Última alteração desfeita!");
+        }
+
+        function atualizarEstadoBotaoUndo() {
+            const btn = document.getElementById('btn-desfazer-global');
+            if (masterHistoricoAcoes.length === 0) { btn.disabled = true; return; }
+            const ultimaAcao = masterHistoricoAcoes[masterHistoricoAcoes.length - 1];
+            btn.disabled = (new Date(ultimaAcao.timestamp).toDateString() !== new Date().toDateString());
+        }
+
+        function removerAluguelIndividual(timestamp) {
+            if(confirm("Deseja anular este lançamento?")) {
+                dadosAluguer = dadosAluguer.filter(a => a.timestamp !== timestamp);
+                localStorage.setItem('v14_aluguer_db', JSON.stringify(dadosAluguer));
+                renderizarAlugueres();
+            }
+        }
+
+        // --- GESTÃO MATERIAIS ---
+        function abrirModalMaterial() { document.getElementById('modal-material').classList.add('open'); renderizarListaMateriaisModal(); fecharSidebar(); }
+        function renderizarListaMateriaisModal() {
+            const container = document.getElementById('modal-lista-materiais'); container.innerHTML = '';
+            listaMateriais.forEach((mat, idx) => {
+                container.innerHTML += `<div class="list-manager-item"><span>${mat}</span><div class="actions-cell"><button onclick="editarMaterial(${idx})">✏️</button><button style="color:red;" onclick="excluirMaterial(${idx})">❌</button></div></div>`;
+            });
+            atualizarSelectMateriais();
+        }
+        function salvarMaterialModal() {
+            const inp = document.getElementById('input-modal-material-nome'); const nome = inp.value.trim(); if(!nome) return;
+            if(indexEditandoMaterial !== null) { listaMateriais[indexEditandoMaterial] = nome; indexEditandoMaterial = null; } else { listaMateriais.push(nome); }
+            localStorage.setItem('v14_materiais', JSON.stringify(listaMateriais)); inp.value = ''; renderizarListaMateriaisModal();
+        }
+        function editarMaterial(idx) { document.getElementById('input-modal-material-nome').value = listaMateriais[idx]; indexEditandoMaterial = idx; }
+        function excluirMaterial(idx) { if(confirm('Remover material?')) { listaMateriais.splice(idx, 1); localStorage.setItem('v14_materiais', JSON.stringify(listaMateriais)); renderizarListaMateriaisModal(); } }
+        function atualizarSelectMateriais() {
+            const sel = document.getElementById('aluguer-material'); sel.innerHTML = '';
+            listaMateriais.forEach(m => sel.innerHTML += `<option value="${m}">${m}</option>`);
+        }
+
+        // --- GESTÃO ÁGUAS ---
+        function abrirModalAguaConfig() { document.getElementById('modal-agua').classList.add('open'); renderizarListaAguasModal(); fecharSidebar(); }
+        function renderizarListaAguasModal() {
+            const container = document.getElementById('modal-lista-aguas'); container.innerHTML = '';
+            listaAguas.forEach((ag, idx) => {
+                container.innerHTML += `<div class="list-manager-item"><span>${ag}</span><div class="actions-cell"><button onclick="editarAgua(${idx})">✏️</button><button style="color:red;" onclick="excluirAgua(${idx})">❌</button></div></div>`;
+            });
+            atualizarSelectAguas();
+        }
+        function salvarAguaModal() {
+            const inp = document.getElementById('input-modal-agua-nome'); const nome = inp.value.trim(); if(!nome) return;
+            if(indexEditandoAgua !== null) { listaAguas[indexEditandoAgua] = nome; indexEditandoAgua = null; } else { listaAguas.push(nome); }
+            localStorage.setItem('v14_aguas', JSON.stringify(listaAguas)); inp.value = ''; renderizarListaAguasModal();
+        }
+        function editarAgua(idx) { document.getElementById('input-modal-agua-nome').value = listaAguas[idx]; indexEditandoAgua = idx; }
+        function excluirAgua(idx) { if(confirm('Remover água?')) { listaAguas.splice(idx, 1); localStorage.setItem('v14_aguas', JSON.stringify(listaAguas)); renderizarListaAguasModal(); } }
+        
+        function atualizarSelectAguas() {
+            const sel = document.getElementById('agua-selecionada'); const sel2 = document.getElementById('abastecer-agua-selecionada'); const sel3 = document.getElementById('staff-agua-selecionada');
+            sel.innerHTML = ''; sel2.innerHTML = ''; if(sel3) sel3.innerHTML = '';
+            listaAguas.forEach(a => {
+                const opt = `<option value="${a}">${a}</option>`; sel.innerHTML += opt; sel2.innerHTML += opt; if(sel3) sel3.innerHTML += opt;
+            });
+        }
+
+        function abrirModalAbastecimento() {
+            if(listaAguas.length === 0) { alert('Cadastre uma água primeiro!'); return; }
+            document.getElementById('modal-abastecimento').classList.add('open'); atualizarSelectAguas(); fecharSidebar();
+        }
+
+        function ejecutarAbastecimentoModal() {
+            const aguaNome = document.getElementById('abastecer-agua-selecionada').value;
+            const qtd = parseInt(document.getElementById('abastecer-qtd').value);
+            const ts = new Date().getTime();
+
+            dadosAguaGlobal.vazias = Math.max(0, dadosAguaGlobal.vazias - qtd);
+            dadosAguaGlobal.cheias += qtd;
+            
+            const payload = { timestamp: ts, dataCompletaStr: obterDataHoraSegundosCompleta(ts), agua: aguaNome, operacao: 'Reposição de Cheias', operacaoRaw: 'abastecimento', qtd: qtd, faturamento: '-' };
+            dadosAguaGlobal.historico.unshift(payload);
+
+            localStorage.setItem('v14_agua_db_global', JSON.stringify(dadosAguaGlobal));
+            registrarAcaoMaster('AGUA', 'MOVIMENTO', payload);
+            fecharModais(); atualizarDisplaysAgua();
+        }
+
+        function abrirModalStaffAgua() {
+            if(listaAguas.length === 0) { alert('Cadastre uma água primeiro!'); return; }
+            document.getElementById('modal-staff-agua').classList.add('open'); atualizarSelectAguas(); fecharSidebar();
+        }
+        function executarSaidaStaffModal() {
+            const aguaNome = document.getElementById('staff-agua-selecionada').value;
+            const funcionario = document.getElementById('staff-nome').value.trim();
+            const qtd = parseInt(document.getElementById('staff-qtd').value);
+            const ts = new Date().getTime();
+
+            if(!funcionario) return;
+            if(dadosAguaGlobal.cheias < qtd) { alert('Estoque insuficiente!'); return; }
+
+            dadosAguaGlobal.cheias -= qtd;
+            const payload = { timestamp: ts, dataCompletaStr: obterDataHoraSegundosCompleta(ts), agua: aguaNome, operacao: `Staff (${funcionario})`, operacaoRaw: 'staff', qtd: qtd, faturamento: 'Consumo' };
+            dadosAguaGlobal.historico.unshift(payload);
+
+            localStorage.setItem('v14_agua_db_global', JSON.stringify(dadosAguaGlobal));
+            registrarAcaoMaster('AGUA', 'MOVIMENTO', payload);
+            document.getElementById('staff-nome').value = '';
+            fecharModais(); atualizarDisplaysAgua();
+        }
+
+        // --- LANÇAMENTOS DE ENTRADA ---
+        function adicionarAluguer(e) {
+            e.preventDefault();
+            const ts = new Date().getTime();
+            const novo = {
+                timestamp: ts,
+                dataStr: new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'}),
+                material: document.getElementById('aluguer-material').value,
+                responsavel: document.getElementById('aluguer-responsavel').value,
+                valor: parseFloat(document.getElementById('aluguer-valor').value).toFixed(2),
+                pagamento: document.getElementById('aluguer-pagamento').value
+            };
+            dadosAluguer.unshift(novo); localStorage.setItem('v14_aluguer_db', JSON.stringify(dadosAluguer));
+            registrarAcaoMaster('ALUGUEL', 'MOVIMENTO', novo);
+            document.getElementById('form-aluguer').reset(); renderizarAlugueres();
+        }
+
+        function renderizarAlugueres() {
+            const tbody = document.getElementById('lista-alugueres'); tbody.innerHTML = '';
+            dadosAluguer.forEach(item => {
+                tbody.innerHTML += `<tr><td><strong>${item.material}</strong><br><small style="color:#7f8c8d;">${item.dataStr}</small></td><td>${item.responsavel}</td><td style="color:var(--primary-blue); font-weight:bold;">R$ ${item.valor}</td><td><button style="color:red; background:none; border:none; padding:5px; min-height:38px;" onclick="removerAluguelIndividual(${item.timestamp})">❌</button></td></tr>`;
+            });
+        }
+
+        function ajustarCamposAgua() {
+            const op = document.getElementById('agua-operacao').value;
+            const blocoCliente = document.getElementById('campos-venda-cliente');
+            const campoValor = document.getElementById('campo-agua-valor');
+            
+            if(op === 'venda') {
+                blocoCliente.style.display = 'block'; campoValor.style.display = 'block';
+                document.getElementById('agua-cliente-nome').required = true;
+                document.getElementById('agua-cliente-cpf').required = true;
+                document.getElementById('agua-cliente-nascimento').required = true;
+                document.getElementById('agua-cliente-contato').required = true;
+                document.getElementById('agua-valor-unitario-input').required = true;
+            } else {
+                blocoCliente.style.display = 'none'; campoValor.style.display = 'none';
+                document.getElementById('agua-cliente-nome').required = false;
+                document.getElementById('agua-cliente-cpf').required = false;
+                document.getElementById('agua-cliente-nascimento').required = false;
+                document.getElementById('agua-cliente-contato').required = false;
+                document.getElementById('agua-valor-unitario-input').required = false;
+            }
+        }
+
+        function processarMovimentoAgua(e) {
+            e.preventDefault(); if(listaAguas.length === 0) { alert('Cadastre um tipo de água primeiro!'); return; }
+            const op = document.getElementById('agua-operacao').value; 
+            const qtd = parseInt(document.getElementById('agua-qtd').value);
+            const aguaNome = document.getElementById('agua-selecionada').value;
+            const ts = new Date().getTime();
+            
+            let labelOp = ''; let fatStr = '-'; let infoCliente = null;
+
+            if(op === 'venda') {
+                if(dadosAguaGlobal.cheias < qtd) { alert('Estoque insuficiente!'); return; }
+                
+                const valorUnitarioDigitado = converterMoedaParaFloat(document.getElementById('agua-valor-unitario-input').value);
+                if(valorUnitarioDigitado <= 0) { alert('Insira um valor unitário válido!'); return; }
+                
+                dadosAguaGlobal.cheias -= qtd; dadosAguaGlobal.vendasHoje += qtd; 
+                labelOp = 'Venda'; 
+                
+                const valorTotalCalculado = valorUnitarioDigitado * qtd;
+                fatStr = "R$ " + valorTotalCalculado.toFixed(2).replace(".", ",").replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1.");
+
+                infoCliente = {
+                    nome: document.getElementById('agua-cliente-nome').value.trim(),
+                    cpf: document.getElementById('agua-cliente-cpf').value.trim(),
+                    nascimento: document.getElementById('agua-cliente-nascimento').value,
+                    contato: document.getElementById('agua-cliente-contato').value.trim(),
+                    arena: document.getElementById('agua-cliente-arena').value,
+                    valorUnitarioRaw: valorUnitarioDigitado
+                };
+            } else if(op === 'receber_vazio') {
+                dadosAguaGlobal.vazias += qtd; labelOp = 'Retorno Vazio';
+            }
+
+            const payload = { 
+                timestamp: ts, 
+                dataCompletaStr: obterDataHoraSegundosCompleta(ts), 
+                agua: aguaNome, operacao: labelOp, operacaoRaw: op, qtd: qtd, faturamento: fatStr, cliente: infoCliente
+            };
+            
+            dadosAguaGlobal.historico.unshift(payload);
+            localStorage.setItem('v14_agua_db_global', JSON.stringify(dadosAguaGlobal));
+            registrarAcaoMaster('AGUA', 'MOVIMENTO', payload);
+            
+            document.getElementById('form-agua').reset(); ajustarCamposAgua(); atualizarDisplaysAgua();
+            document.getElementById('input-busca-historico-agua').value = ''; 
+        }
+
+        function removerAguaIndividual(timestamp) {
+            if(confirm("Deseja anular este movimento?")) {
+                dadosAguaGlobal.historico = dadosAguaGlobal.historico.filter(h => h.timestamp !== timestamp);
+                localStorage.setItem('v14_agua_db_global', JSON.stringify(dadosAguaGlobal));
+                atualizarDisplaysAgua();
+            }
+        }
+
+        /* MODIFICADO: Sistema de busca inteligente por acentos e campos unificados */
+        function filtrarHistoricoAguaDinamicamente() {
+            // Normaliza o termo de busca (converte para minúsculas e remove acentos)
+            const termoBusca = removerAcentos(document.getElementById('input-busca-historico-agua').value.trim());
+            const tbody = document.getElementById('lista-movimentos-agua');
+            tbody.innerHTML = '';
+
+            dadosAguaGlobal.historico.forEach(h => {
+                let atendeFiltro = false;
+
+                if (termoBusca === '') {
+                    atendeFiltro = true;
+                } else {
+                    // Normaliza os dados fundamentais do registro para conferência
+                    const operacaoNormalizada = removerAcentos(h.operacao);
+                    const aguaNormalizada = removerAcentos(h.agua);
+
+                    // Verifica se o termo casa com a operação ou nome do tipo de água
+                    if (operacaoNormalizada.includes(termoBusca) || aguaNormalizada.includes(termoBusca)) {
+                        atendeFiltro = true;
+                    }
+
+                    // Se for venda e tiver dados do cliente, confere todos os outros campos requisitados
+                    if (h.cliente) {
+                        const nomeNormalizado = removerAcentos(h.cliente.nome);
+                        const cpfLimpo = h.cliente.cpf.replace(/\D/g, ""); // Busca direta por números puros do CPF
+                        const cpfFormatadoNormalizado = removerAcentos(h.cliente.cpf);
+                        const contatoNormalizado = removerAcentos(h.cliente.contato);
+                        const nascimentoNormalizado = removerAcentos(h.cliente.nascimento);
+                        const arenaNormalizada = removerAcentos(h.cliente.arena);
+
+                        if (
+                            nomeNormalizado.includes(termoBusca) ||
+                            cpfLimpo.includes(termoBusca) ||
+                            cpfFormatadoNormalizado.includes(termoBusca) ||
+                            contatoNormalizado.includes(termoBusca) ||
+                            nascimentoNormalizado.includes(termoBusca) ||
+                            arenaNormalizada.includes(termoBusca)
+                        ) {
+                            atendeFiltro = true;
+                        }
+                    }
+                }
+
+                if (atendeFiltro) {
+                    const dataHoraVisivel = h.dataCompletaStr || obterDataHoraSegundosCompleta(h.timestamp);
+                    let detalhesClienteHtml = '';
+                    if(h.cliente) {
+                        detalhesClienteHtml = `<span class="client-info-td">
+                            👤 Clie: ${h.cliente.nome} | CPF: ${h.cliente.cpf}<br>
+                            📞 Cel: ${h.cliente.contato} | 🎂 Nasc: ${h.cliente.nascimento}<br>
+                            📍 <strong>Destino: ${h.cliente.arena}</strong>
+                        </span>`;
+                    }
+
+                    tbody.innerHTML += `<tr>
+                        <td><strong>${h.agua}</strong>${detalhesClienteHtml}
+                            <span class="timestamp-small">⏱️ ${dataHoraVisivel}</span>
+                        </td>
+                        <td><span style="font-weight:600;">${h.operacao}</span></td>
+                        <td>${h.qtd} un.</td>
+                        <td style="color:var(--success-green); font-weight:600;">${h.faturamento}</td>
+                        <td><button style="color:red; background:none; border:none; padding:5px; min-height:38px;" onclick="removerAguaIndividual(${h.timestamp})">❌</button></td>
+                    </tr>`;
+                }
+            });
+        }
+
+        function atualizarDisplaysAgua() {
+            document.getElementById('water-stock-cheias').innerText = dadosAguaGlobal.cheias;
+            document.getElementById('water-stock-vazias').innerText = dadosAguaGlobal.vazias;
+            document.getElementById('water-vendas-hoje').innerText = dadosAguaGlobal.vendasHoje;
+            filtrarHistoricoAguaDinamicamente(); 
+        }
+
+        function abrirModalConfirmacaoReset() { document.getElementById('modal-confirm-reset').classList.add('open'); fecharSidebar(); }
+        
+        function executarZerarSistemaGeralAbsoluto() {
+            localStorage.clear();
+            listaMateriais = []; listaAguas = []; dadosAluguer = []; masterHistoricoAcoes = [];
+            dadosAguaGlobal = { cheias: 0, vazias: 0, vendasHoje: 0, historico: [] };
+            atualizarSelectMateriais(); atualizarSelectAguas(); renderizarAlugueres(); atualizarDisplaysAgua();
+            fecharModais(); alert('Dados limpos!');
+        }
+
+        function exportarComoExcelCSV() {
+            const inicioDia = new Date(); inicioDia.setHours(0,0,0,0);
+            const fimDia = new Date(); fimDia.setHours(23,59,59,999);
+            const tsInicio = inicioDia.getTime(); const tsFim = fimDia.getTime();
+
+            let csvConteudo = "\uFEFF";
+            
+            csvConteudo += "--- PRODUTOS ALUGADOS ---\n";
+            csvConteudo += "Horário,Material/Equipamento,Responsável,Valor Faturado,Tipo Pagamento\n";
+            
+            const alugueresHoje = dadosAluguer.filter(a => a.timestamp >= tsInicio && a.timestamp <= tsFim);
+            if(alugueresHoje.length === 0) {
+                csvConteudo += "Nenhum aluguel registrado hoje,,,\n";
+            } else {
+                alugueresHoje.forEach(a => {
+                    csvConteudo += `"${a.dataStr}","${a.material}","${a.responsavel}","R$ ${a.valor}","${a.pagamento}"\n`;
+                });
+            }
+
+            csvConteudo += "\n";
+
+            csvConteudo += "--- MOVIMENTAÇÃO DE ÁGUA ---\n";
+            csvConteudo += "Data e Horário Completo,Produto,Operação Realizada,Quantidade (Unidades),Faturamento Total,Nome do Cliente,CPF Cliente,Contato Fone,Data Nasc Cliente,Arena Destino\n";
+            
+            const aguaHoje = dadosAguaGlobal.historico.filter(ag => ag.timestamp >= tsInicio && ag.timestamp <= tsFim);
+            if(aguaHoje.length === 0) {
+                csvConteudo += "Nenhuma movimentação registrada hoje,,,,,,,,,\n";
+            } else {
+                aguaHoje.forEach(ag => {
+                    const dataHoraTxt = ag.dataCompletaStr || obterDataHoraSegundosCompleta(ag.timestamp);
+                    let n = "", c = "", f = "", dn = "", ar = "";
+                    if(ag.cliente) {
+                        n = ag.cliente.nome;
+                        c = ag.cliente.cpf;
+                        f = ag.cliente.contato;
+                        dn = ag.cliente.nascimento;
+                        ar = ag.cliente.arena;
+                    }
+                    csvConteudo += `"${dataHoraTxt}","${ag.agua}","${ag.operacao}","${ag.qtd}","${ag.faturamento}","${n}","${c}","${f}","${dn}","${ar}"\n`;
+                });
+            }
+
+            const blob = new Blob([csvConteudo], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a'); 
+            link.href = URL.createObjectURL(blob);
+            link.download = `caixa_diario_v16.csv`; 
+            link.click(); 
+            fecharSidebar();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            identificarDispositivoAbsoluto(); atualizarSelectMateriais(); atualizarSelectAguas(); 
+            renderizarAlugueres(); atualizarDisplaysAgua(); atualizarEstadoBotaoUndo(); ajustarCamposAgua();
+        });
+    </script>
+</body>
+</html>
